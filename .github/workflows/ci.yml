@@ -12,7 +12,8 @@ jobs:
 
     env:
       JWT_SECRET: "ci-test-only-jwt-secret-key-at-least-32-bytes"
-      DB_PATH: ":memory:"
+      DATABASE_PATH: ":memory:"
+      TEST_DATABASE_PATH: ":memory:"
 
     steps:
       - name: Checkout repository

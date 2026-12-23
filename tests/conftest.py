@@ -21,7 +21,8 @@ TEST_REF_DATE = date(2026, 12, 21)  # Monday
 def isolate_test_env(monkeypatch: pytest.MonkeyPatch) -> None:
     """Force isolated test-only config so tests never touch .env or study_buddy.db."""
     monkeypatch.setenv("JWT_SECRET", TEST_JWT_SECRET)
-    monkeypatch.setenv("DB_PATH", ":memory:")
+    monkeypatch.setenv("DATABASE_PATH", ":memory:")
+    monkeypatch.setenv("TEST_DATABASE_PATH", ":memory:")
 
 
 @pytest.fixture()
