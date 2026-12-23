@@ -1,57 +1,42 @@
 # Project Status — Study Buddy
 
-- **Project Name:** Study Buddy — Multi-User Academic Workload Planning Application
-- **Team Members:** Sandesh Makhija, Om Sagar, Aiman Bhatti
-- **Project Objective:** Engineer a modular, multi-user local academic workload planning application with JWT authentication, strict per-user data isolation, smart priority calculation (U/I/E), workload analysis, conflict detection, heuristic study scheduling, task dependencies, progress analytics, automated testing, and a GitHub Actions CI pipeline — accompanied by formal SRS, SDS, and STS documentation.
+**Last Updated:** December 24, 2026  
+**Team:** Sandesh Makhija, Om Sagar, Aiman Bhatti  
+**Repository:** https://github.com/Sandesh-mak/Study-buddy
 
 ## Approved Requirements
-- **Functional Requirements:** `FR-01` through `FR-11`
-- **Non-Functional Requirements:** `NFR-01` through `NFR-08`
-- **Approved Assumptions:**
-  1. Architecture: Option A — Layered Python Monolith (`Streamlit UI` -> `Auth/Authz Layer` -> `Business Services` -> `Repositories` -> `SQLite`).
-  2. Roles: `Student` (primary) and `Administrator` (aggregate system stats & account oversight only; zero access to private student academic records).
-  3. Task statuses: `Pending`, `In Progress`, `Completed`.
-  4. Priority formula: `Score = (0.50 * U) + (0.35 * I_norm) + (0.15 * E_norm)` (validated on `I in 1..5`, `E > 0`).
-  5. Scheduling preferences: Daily study hours + preferred study-session length (`0.5–3.0` hours, default `1.5` hours).
-  6. Documentation templates follow the instructor's reference TOCs (`SRS.jpeg`, `SDS.jpeg`, `STS.jpeg`).
+* Multi-user academic workload planner covering `FR-01`–`FR-11` and `NFR-06` / `NFR-08` (see `docs/SRS/SRS.md` v1.2).
+* Bidirectional prerequisite guard (`BR-01`: block completion with incomplete prerequisite and block reopening a completed prerequisite while a dependent remains `Completed`) and cycle rejection (`BR-02`).
 
 ## Selected Technology Stack
-- **Language:** Python 3.15 (local `.venv`; design baseline 3.11+)
-- **Presentation:** Streamlit (multi-page)
-- **Auth & Security:** `PyJWT` (HS256), `bcrypt`, `python-dotenv`
-- **Database:** SQLite 3 (`sqlite3` standard library)
-- **Testing & CI:** `pytest`, `pytest-cov`, GitHub Actions
-- **Version Control:** Git & GitHub
+* **Language & UI:** Python (3.11+ baseline; verified locally on Python 3.15.2 and on CI with Python 3.12), Streamlit
+* **Database:** SQLite (`DATABASE_PATH` local file, `:memory:` isolated test DB)
+* **Security:** Salted `bcrypt` password hashing, `HS256` JWT authentication, role-based & ownership guards
+* **Testing & CI:** `pytest 9.2.0`, `pytest-cov 7.1.0`, GitHub Actions (`.github/workflows/ci.yml`)
 
 ## Current SDLC Stage
-- **Stage 7 Complete — Frontend & Streamlit UI Layer (Ready for Stage 8: `/INTEGRATE`)**
+* **Stage 11 — Final Documentation, Verification & Delivery Packaging**
 
 ## Completed Tasks
-- [x] `/START`, `/ANALYZE`, `/CLARIFY`, `/PLAN` — Requirements, architecture, roles, priority model, and plan locked.
-- [x] `/SRS` (`v1.1`) — Complete SRS aligned with `SRS.jpeg` TOC (including Table 4 User Stories `US-01..10`).
-- [x] `/INIT` — Directory structure, `.env.example`, `.gitignore`, `README.md`, and `PROJECT_STATUS.md`.
-- [x] `/SDS` (`v1.0`) — Complete SDS aligned with `SDS.jpeg` TOC + Mermaid diagrams.
-- [x] Draft STS (`v0.9`) — Template saved in `docs/STS/STS.md` (all tests `Not Run`).
-- [x] Stage 5: `/DATABASE` — `utils/`, `repositories/`, `database/`, `scripts/init_db.py`, `requirements.txt`. Verified locally on `.venv`: 7 tables created and demo seed loaded (3 users, 13 courses, 132 tasks, 28 dependencies).
-- [x] Stage 6: `/BACKEND` — Implemented `auth/` (`jwt_handler`, `auth_service`, `authorization`) and all `services/` (`priority`, `course`, `dependency`, `task`, `workload`, `conflict`, `scheduler`, `analytics`, `admin`).
-- [x] Stage 7: `/UI`, `/FRONTEND` — Implemented `ui/components/` (`session_manager`, `ui_helpers`), `app.py`, and all pages (`login_register`, `student_overview`, `courses_tasks`, `dependencies`, `availability_schedule`, `admin_dashboard`).
+* Database schema, repositories, config helper, seed script (`scripts/init_db.py`), auth/JWT/RBAC layers, core services, and role-based Streamlit dashboards implemented.
+* Automated test suite complete: **73/73 tests passed** (67 unit + 6 integration workflows), **80% coverage** (`1,087` statements, `215` missed), `1` expected `InsecureKeyLengthWarning` in the deliberate `HS512` forgery test.
+* Git repository initialized on `main` with logical commits; `.env`, `*.db`, `.coverage`, `.venv/`, `.pytest_cache/`, and `__pycache__/` ignored.
+* GitHub Actions CI (`Study Buddy CI`) verified on `main` push (`51413978520`, Passed), `ci-fail-demo` PR failure (`51417296707`, Failed as expected), and PR fix (`51418085157`, Passed).
+* `.github/workflows/ci.yml` and `tests/conftest.py` aligned from `DB_PATH` to `DATABASE_PATH` and `TEST_DATABASE_PATH` to match `utils/config.py` and `.env.example`.
+* `docs/SRS/SRS.md` synced to `v1.2`, `docs/SDS/SDS.md` synced to `v1.1`, `docs/STS/STS.md` updated to `v1.0` (`14/15` `Pass`, `TC-14` left `Not Run` pending live UI check), and `README.md` completed.
 
 ## Pending Tasks
-- [ ] Stage 8: `/INTEGRATE` — Launch Streamlit locally (`streamlit run app.py`) and verify live Student/Admin flows, JWT expiry, logout, and data isolation.
-- [ ] Stage 9–10: `/STS`, `/TEST` — Write automated `pytest` suites, configure GitHub Actions CI (`.github/workflows/ci.yml`), capture passing/failing CI evidence, and finalize `docs/STS/STS.md`.
-- [ ] Stage 11–12: `/AUDIT`, `/PACKAGE` — Run full consistency audit, render diagram PNGs, export final PDFs, and prepare final submission package.
+* Complete 5-minute live browser walkthrough (including `TC-14` **Sign Out** session clearing), flip `TC-14` in `docs/STS/STS.md` to `Pass`, and capture UI screenshots if needed.
+* Attach saved GitHub Actions CI screenshots (`Study Buddy CI`) and export final PDFs (`SRS.pdf`, `SDS.pdf`, `STS.pdf`).
+* Run final audit check (confirm no secrets / `.env` / `*.db` in repo or ZIP) and package final submission ZIP.
 
 ## Known Issues
-- Live Streamlit UI walkthrough and automated `pytest` suite against real `PyJWT`/`bcrypt` are pending Stages 8–10.
+* Minor expected PyJWT warning (`InsecureKeyLengthWarning`) during `test_tampered_and_wrong_secret_tokens_are_rejected` due to a deliberate 41-byte `HS512` forgery test (the app uses `HS256`).
 
 ## Important Decisions
-- 2026-12-21: Selected Option A (Layered Python Monolith) over separate FastAPI service.
-- 2026-12-21: Included privacy-preserving Administrator role (`NFR-08`).
-- 2026-12-21: Enforced composite `(entity_id, user_id)` foreign keys in SQLite for defense-in-depth data isolation.
-- 2026-12-21: Applied code updates in small chunks directly inside VS Code via helper scripts.
+* Local-first SQLite with strict `user_id` scoping in repositories and metadata-only Admin dashboard (`NFR-08`).
+* Test-only `JWT_SECRET` supplied inside `.github/workflows/ci.yml`; no real secrets committed to Git.
+* Separate commits and pushes used so GitHub Actions records individual verification runs.
 
-## Last Completed Command
-- `/UI` & `/FRONTEND` (Stage 7 Part 7 — Frontend Layer Complete)
-
-## Next Recommended Command
-- `/INTEGRATE` (Stage 8: Live Streamlit Launch & End-to-End Integration Check)
+## Next Step
+* Perform the 5-minute live browser system-test walkthrough to verify `TC-14`, update `docs/STS/STS.md`, export PDFs, and build the clean submission ZIP.
