@@ -1,20 +1,21 @@
 # Software Test Specification (STS)
 ## Study Buddy — Multi-User Academic Workload Planning Application
 
-**Document Version:** 0.9 (Draft Baseline — Tests Not Executed Yet)  
-**Date:** December 21, 2026  
+**Document Version:** 1.0 (Automated Suite & CI Verified; Live UI Walkthrough Pending for TC-14)  
+**Date:** December 24, 2026  
 **Prepared By:** Sandesh Makhija, Om Sagar, Aiman Bhatti  
 **Course:** Software Engineering Semester Project  
-**Reference Baselines:** SRS v1.1 (`docs/SRS/SRS.md`), SDS v1.0 (`docs/SDS/SDS.md`)  
-**Status:** Draft Template — Test Execution Pending (Stages 9–10)  
+**Reference Baselines:** SRS v1.2 (`docs/SRS/SRS.md`), SDS v1.1 (`docs/SDS/SDS.md`)  
+**Status:** Executed — Automated Unit/Integration Tests (73/73 Passed, 80% Coverage) & GitHub Actions CI Verified; TC-14 Live UI Check Pending  
 
-> **Important Note:** This document contains planned test cases derived directly from SRS v1.1, SDS v1.0, and the course assignment requirements. Actual Results and Pass/Fail statuses will be updated **only after** source code implementation (Stages 5–8) and verified execution via `pytest` and GitHub Actions CI (Stages 9–10).
+> **Important Note:** Automated unit, integration, security/access-control, and GitHub Actions CI results in this document are recorded from actual execution outputs (Python 3.15.2 / `pytest 9.2.0` locally and Python 3.12 on GitHub Actions). Live browser UI session-clearing (`TC-14`) remains `Not Run` until manually verified.
 
 ### Revision History
 
 | Version | Date | Author(s) | Description of Changes |
 | :--- | :--- | :--- | :--- |
 | 0.9 | 2026-12-21 | Sandesh Makhija, Om Sagar, Aiman Bhatti | Initial STS draft structure matching instructor STS TOC with planned unit, integration, security, and system test cases (all marked `Not Run`). |
+| 1.0 | 2026-12-24 | Sandesh Makhija, Om Sagar, Aiman Bhatti | Synced with SRS v1.2 / SDS v1.1; recorded real pytest results (73/73 passed, 80% coverage), bidirectional BR-01 checks, and 3 GitHub Actions CI run links (Push Pass, PR Fail, PR Fix Pass). TC-14 live UI check remains Not Run pending walkthrough. |
 
 ---
 
@@ -185,8 +186,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** `username="alice"`, `email="alice@test.edu"`, `password="StrongPass123"`, short password `"123"`.
 * **Execution Steps:** (1) Register with valid data; (2) Query DB `password_hash` and assert plaintext not stored; (3) Attempt duplicate registration with same email; (4) Attempt registration with password `"123"`.
 * **Expected Result:** Step 1 succeeds; hash verifies via `bcrypt` and differs from plaintext; steps 3 and 4 raise `ValidationError` / `ConflictError`.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `tests/unit/test_auth_and_jwt.py` (`test_hash_password_uses_salted_bcrypt_and_verifies`, `test_register_student_validates_inputs_and_blocks_duplicates`, 5 parametrized `test_register_student_rejects_invalid_fields` cases) and `test_flow1_register_login_jwt_and_access_protected_workflow` all **PASSED** (`auth_service.py`: 88% cov).
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.2 TC-02: User Login & JWT Issuance
@@ -198,8 +199,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Valid password `"StrongPass123"`, wrong password `"WrongPass999"`.
 * **Execution Steps:** (1) Call `login` with valid credentials; (2) Decode token and inspect claims & expiry window; (3) Call `login` with wrong password.
 * **Expected Result:** Token contains valid `sub`, `role="student"`, `iat`, `exp`; wrong password raises `AuthenticationError`.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `test_login_succeeds_with_username_or_email_and_rejects_bad_creds`, `test_jwt_claims_and_expiry_are_correct`, and `test_flow1_register_login_jwt_and_access_protected_workflow` all **PASSED** (`jwt_handler.py`: 80% cov).
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.3 TC-03: JWT Validation — Invalid, Expired, Missing & Tampered Tokens
@@ -211,8 +212,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** `""`, `"not.a.jwt"`, expired token (`exp` in past), token signed with `"wrong-secret"`.
 * **Execution Steps:** Pass each invalid token to `decode_and_verify_token` and a protected service call (`list_tasks`).
 * **Expected Result:** All 4 cases raise `AuthenticationError` and return zero data.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: 5 parametrized `test_missing_and_malformed_tokens_are_rejected` cases, `test_expired_token_is_rejected`, `test_tampered_and_wrong_secret_tokens_are_rejected` (1 expected `InsecureKeyLengthWarning` for deliberate 41-byte `HS512` forgery test), and `test_flow3_protected_operations_reject_missing_expired_and_tampered_tokens` all **PASSED**.
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.4 TC-04: Course & Task CRUD + Input Validation
@@ -224,8 +225,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Course `("SE-301", "Software Engineering")`; Task `title="SRS Draft"`, `importance=5`, `effort=4.0`; invalid `importance=6`, `effort=-2.0`, empty title.
 * **Execution Steps:** (1) Create course & task; (2) Read & verify persisted values; (3) Update task; (4) Attempt invalid task inputs; (5) Delete task.
 * **Expected Result:** Valid CRUD succeeds; invalid inputs raise `ValidationError`.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified at service/integration layer via `pytest`: `test_flow1`, `test_flow2`, `test_flow4`, and `test_ownership_checks_block_cross_user_record_access` all **PASSED** (`course_service.py`: 90% cov, `task_service.py`: 82% cov). UI form-level checks are included in the live browser walkthrough.
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.5 TC-05: Priority Calculation (Normal, Boundary & Invalid Inputs)
@@ -237,8 +238,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Overdue (`I=5, E=20`), Due in 15 days (`I=1, E=1`), Due today (`I=3, E=5`), Invalid (`I=0`, `I=6`, `E=-1`, `E=0`).
 * **Execution Steps:** Execute `calculate_priority` for each test case and assert rounded output or raised `ValidationError`.
 * **Expected Result:** Overdue max = `100.00`; invalid ranges raise `ValidationError`.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `tests/unit/test_priority.py` (17/17 cases covering normal weighted formula, min/max & effort cap, monotonicity, invalid importance/effort/deadline, and ranking) all **PASSED** (`priority_service.py`: 98% cov).
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.6 TC-06: Workload Analysis (Totals, Overload, Empty & Zero Hours)
@@ -250,8 +251,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Case A: 5h work / 6h cap; Case B: 5h work / 4h cap; Case C: 0 tasks / 0h cap; Case D: 2h work / 0h cap.
 * **Execution Steps:** Call `analyze_day` and `analyze_week` for each case.
 * **Expected Result:** Case A not overloaded; Case B overloaded; Case C not overloaded (0 total); Case D overloaded.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `tests/unit/test_workload.py` (15/15 cases covering due vs. scheduled modes, overload detection, empty tasks, 0h availability, weekly totals, and invalid inputs) all **PASSED** (`workload_service.py`: 71% cov).
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.7 TC-07: Deadline & Conflict Detection (All 4 Conflict Types)
@@ -263,8 +264,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** 3 tasks within 48h; 10h task due tomorrow with 3h capacity; prereq due after dependent task.
 * **Execution Steps:** Run `detect_conflicts(token, reference_date)` and inspect returned categories.
 * **Expected Result:** All 4 conflict categories are reported with linked task IDs.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `tests/unit/test_conflicts_analytics.py` (`test_detects_all_four_conflict_categories`, `test_no_conflicts_when_schedule_has_ample_capacity`) **PASSED** (`conflict_service.py`: 89% cov).
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.8 TC-08: Task Dependencies — Completion Guard & Cycle Rejection
@@ -276,8 +277,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Edges `B -> A`, `C -> B`; invalid `A -> A` and `A -> C`.
 * **Execution Steps:** (1) Add `B->A` & `C->B`; (2) Try marking B `Completed` while A is `Pending`; (3) Mark A `Completed`, then mark B `Completed`; (4) Attempt `A->A` and `A->C`.
 * **Expected Result:** Step 2 blocked; step 3 succeeds; step 4 raises `ConflictError`.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `tests/unit/test_dependencies.py` (4/4: forward BR-01 completion block, reverse BR-01 reopen block on both `update_status`/`update_task`, self-dependency & DFS cycle rejection, cross-user isolation) and `test_flow5_dependency_completion_and_reopen_rules_end_to_end` **PASSED** (`dependency_service.py`: 89% cov).
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.9 TC-09: Heuristic Study Schedule Generation
@@ -289,8 +290,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Task A (2h, prereq), Task B (2h, depends on A), Task C (10h, due tomorrow).
 * **Execution Steps:** Run `generate_schedule(token, start_date, 7)` and verify daily sums, per-task sums, ordering, and unschedulable rows.
 * **Expected Result:** No day > 2.0h; no task exceeds remaining effort; A scheduled before B; unscheduled portion of C appears in `schedule_unschedulable`.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `tests/unit/test_scheduler.py` (7/7 cases: daily capacity/remaining effort/session cap, prerequisite ordering, unschedulable reporting, 0h capacity, invalid horizon) and `test_flow6_generate_schedule_respects_capacity_prereqs_and_unschedulable` **PASSED** (`scheduler_service.py`: 93% cov).
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.10 TC-10: Progress Analytics Calculation
@@ -302,8 +303,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** 4 realistic tasks with known effort totals.
 * **Execution Steps:** Fetch `get_student_metrics` with 0 tasks, then after adding/completing tasks.
 * **Expected Result:** 0 tasks -> `0.0%` completion; 4 tasks (1 done) -> `25.0%`, overdue = `1`, remaining effort exact.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `test_analytics_metrics_empty_and_populated`, `test_flow1`, and `test_flow5` **PASSED** (`analytics_service.py`: 75% cov).
+* **Status:** `Pass`
 * **Priority:** `Medium`
 
 ### 8.11 TC-11: Cross-User Data Isolation (Integration Security Test)
@@ -315,8 +316,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Course and Task created by User A (`task_a_id`).
 * **Execution Steps:** Using User B's JWT, attempt to read, update, delete `task_a_id`, and link User B's task to `task_a_id`.
 * **Expected Result:** User A can read/update own record; every User B cross-tenant attempt is rejected (`NotFoundError`/`AuthorizationError`).
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `test_ownership_checks_block_cross_user_record_access`, `test_cross_user_dependency_link_and_remove_blocked`, and `test_flow2_cross_user_isolation_for_course_and_task` all **PASSED**.
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.12 TC-12: Role-Based Authorization (Student vs. Admin)
@@ -328,8 +329,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Student and Admin tokens.
 * **Execution Steps:** (1) Call `admin_service.list_accounts` with Student token; (2) Inspect `admin_service.get_system_summary` output with Admin token.
 * **Expected Result:** Step 1 raises `AuthorizationError`; step 2 returns aggregate counts only (zero course/task titles).
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `tests/unit/test_authorization.py` (`test_require_auth_returns_context_and_rejects_deactivated_user`, `test_role_restrictions_enforce_student_and_admin_boundaries`, `test_admin_self_deactivation_and_demotion_blocked`) **PASSED** (`authorization.py`: 97% cov, `admin_service.py`: 61% cov).
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.13 TC-13: End-to-End Task Priority Persistence (Integration)
@@ -341,8 +342,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** New student credentials, course, and task payload.
 * **Execution Steps:** Register, log in, obtain JWT, create course/task, retrieve from DB via `task_repo`, compare stored `priority_score` with formula output.
 * **Expected Result:** Persisted task values and computed `priority_score` match exactly.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified via `pytest`: `test_flow4_task_priority_calculation_persists_and_retrieves` **PASSED** (persisted SQLite `priority_score` matches calculated score).
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.14 TC-14: Logout & Session State Clearing
@@ -354,7 +355,7 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Active session state.
 * **Execution Steps:** Invoke `clear_session(session_state)` and attempt protected call with post-logout token (`session_state.get("jwt_token")`).
 * **Expected Result:** Auth keys removed; subsequent protected call fails with `AuthenticationError`.
-* **Actual Result:** *Pending execution*
+* **Actual Result:** *Live UI verification pending manual browser walkthrough.* Automated unit check `test_logout_notice_returns_metadata_dict` **PASSED** (`auth_service.py`), confirming logout notice metadata; full Streamlit **Sign Out** session-state clearing check has not yet been recorded live.
 * **Status:** `Not Run`
 * **Priority:** `High`
 
@@ -367,36 +368,79 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Passing commit and separate deliberately failing test branch/commit (optional evidence).
 * **Execution Steps:** Push code to GitHub, inspect GitHub Actions run logs, verify green pass (and red fail on deliberate break test).
 * **Expected Result:** CI completes cleanly with isolated test DB and verified screenshots/links captured.
-* **Actual Result:** *Pending execution*
-* **Status:** `Not Run`
+* **Actual Result:** Verified live on GitHub Actions (`Study Buddy CI`, `.github/workflows/ci.yml`, Python 3.12, isolated `:memory:` DB & test-only `JWT_SECRET`): Passing push on `main` (Run ID `51413978520`, commit `95b41ea`, `45s`), deliberately failing PR `ci-fail-demo` (Run ID `51417296707`), and passing PR fix (Run ID `51418085157`).
+* **Status:** `Pass`
 * **Priority:** `High`
 
-### 8.16 Preliminary Requirements Traceability Matrix (RTM)
+### 8.16 Requirements Traceability Matrix (RTM)
 
 | Req ID | SDS Component | Source Module | Test Case(s) | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| FR-01 | CourseService, TaskService | `services/course_service.py`, `services/task_service.py` | TC-04, TC-13 | Not Run |
-| FR-02 | PriorityService | `services/priority_service.py` | TC-05, TC-13 | Not Run |
-| FR-03 | WorkloadService | `services/workload_service.py` | TC-06 | Not Run |
-| FR-04 | ConflictService | `services/conflict_service.py` | TC-07 | Not Run |
-| FR-05 | SchedulerService | `services/scheduler_service.py` | TC-09 | Not Run |
-| FR-06 | DependencyService | `services/dependency_service.py` | TC-08 | Not Run |
-| FR-07 | AnalyticsService | `services/analytics_service.py` | TC-10 | Not Run |
-| FR-08 | AuthService | `auth/auth_service.py` | TC-01, TC-02 | Not Run |
-| FR-09 | JWTHandler, AuthorizationGuard | `auth/jwt_handler.py`, `auth/authorization.py` | TC-02, TC-03, TC-13 | Not Run |
-| FR-10 | UI Pages, AdminService | `ui/pages/*`, `services/admin_service.py` | TC-11, TC-12 | Not Run |
-| FR-11 | SessionManager | `ui/components/session_manager.py` | TC-14 | Not Run |
-| NFR-06 | Portability / CI | `README.md`, `.github/workflows/ci.yml` | TC-15 | Not Run |
-| NFR-08 | Data Isolation | `repositories/*`, `auth/authorization.py` | TC-11, TC-12 | Not Run |
+| FR-01 | CourseService, TaskService | `services/course_service.py`, `services/task_service.py` | TC-04, TC-13 | Pass |
+| FR-02 | PriorityService | `services/priority_service.py` | TC-05, TC-13 | Pass |
+| FR-03 | WorkloadService | `services/workload_service.py` | TC-06 | Pass |
+| FR-04 | ConflictService | `services/conflict_service.py` | TC-07 | Pass |
+| FR-05 | SchedulerService | `services/scheduler_service.py` | TC-09 | Pass |
+| FR-06 | DependencyService | `services/dependency_service.py` | TC-08 | Pass |
+| FR-07 | AnalyticsService | `services/analytics_service.py` | TC-10 | Pass |
+| FR-08 | AuthService | `auth/auth_service.py` | TC-01, TC-02 | Pass |
+| FR-09 | JWTHandler, AuthorizationGuard | `auth/jwt_handler.py`, `auth/authorization.py` | TC-02, TC-03, TC-13 | Pass |
+| FR-10 | UI Pages, AdminService | `ui/pages/*`, `services/admin_service.py` | TC-11, TC-12 | Pass |
+| FR-11 | SessionManager, AuthService | `auth/auth_service.py`, `ui/components/session_manager.py` | TC-14 | Not Run (UI pending) |
+| NFR-06 | Portability / CI | `README.md`, `.github/workflows/ci.yml` | TC-15 | Pass |
+| NFR-08 | Data Isolation | `repositories/*`, `auth/authorization.py` | TC-11, TC-12 | Pass |
 
 ---
 
 ## 9. Status Reporting
-After Stage 10 test execution, this section will record:
-* Total Test Cases Planned vs. Executed
-* Pass / Fail / Blocked counts
-* Code coverage percentage (`pytest-cov`)
-* GitHub Actions CI run links & status screenshot references
+
+### 9.1 Execution Summary (December 24, 2026)
+
+| Metric | Value | Notes |
+| :--- | :--- | :--- |
+| Test Cases Planned (`TC-01`–`TC-15`) | 15 | Derived from `SRS v1.2` and `SDS v1.1` |
+| Test Cases Passed | 14 | `TC-01`–`TC-13` (automated `pytest`) and `TC-15` (GitHub Actions CI) |
+| Test Cases Not Run | 1 | `TC-14` (live browser **Sign Out** UI session-clear walkthrough pending) |
+| Test Cases Failed | 0 | Zero open defects in automated suite |
+| Automated `pytest` Tests Collected | 73 | 67 unit tests + 6 end-to-end integration workflow tests |
+| Automated `pytest` Result | **73 passed, 0 failed, 1 warning** | Runtime `20.00s` (Python 3.15.2, `pytest 9.2.0`, `cov 7.1.0`) |
+| Known Warning | `InsecureKeyLengthWarning` (PyJWT) | Expected inside `test_tampered_and_wrong_secret_tokens_are_rejected` (deliberate 41-byte `HS512` forgery test; app uses `HS256`) |
+| Overall Line Coverage (`auth`, `services`, `repositories`) | **80%** | 1,087 statements, 215 missed |
+
+### 9.2 Code Coverage Breakdown (`pytest-cov`)
+
+| Module | Stmts | Miss | Cover |
+| :--- | ---: | ---: | ---: |
+| `auth/auth_service.py` | 64 | 8 | 88% |
+| `auth/authorization.py` | 29 | 1 | 97% |
+| `auth/jwt_handler.py` | 56 | 11 | 80% |
+| `repositories/availability_repo.py` | 29 | 10 | 66% |
+| `repositories/course_repo.py` | 41 | 12 | 71% |
+| `repositories/dependency_repo.py` | 36 | 12 | 67% |
+| `repositories/schedule_repo.py` | 34 | 9 | 74% |
+| `repositories/task_repo.py` | 59 | 21 | 64% |
+| `repositories/user_repo.py` | 60 | 23 | 62% |
+| `services/admin_service.py` | 41 | 16 | 61% |
+| `services/analytics_service.py` | 51 | 13 | 75% |
+| `services/conflict_service.py` | 83 | 9 | 89% |
+| `services/course_service.py` | 39 | 4 | 90% |
+| `services/dependency_service.py` | 57 | 6 | 89% |
+| `services/priority_service.py` | 66 | 1 | 98% |
+| `services/scheduler_service.py` | 121 | 8 | 93% |
+| `services/task_service.py` | 113 | 20 | 82% |
+| `services/workload_service.py` | 108 | 31 | 71% |
+| **TOTAL** | **1,087** | **215** | **80%** |
+
+### 9.3 GitHub Actions CI Evidence (`Sandesh-mak/Study-buddy`)
+
+| Run ID | Trigger / Scenario | Result | Evidence Link |
+| :--- | :--- | :--- | :--- |
+| `51413978520` | Push to `main` (commit `95b41ea`, `45s`) | **Passed** | https://github.com/Sandesh-mak/Study-buddy/actions/runs/51413978520 |
+| `51417296707` | Pull Request (`ci-fail-demo`, deliberate failing test) | **Failed (Expected)** | https://github.com/Sandesh-mak/Study-buddy/actions/runs/51417296707 |
+| `51418085157` | Pull Request (`ci-fail-demo`, demo test removed) | **Passed** | https://github.com/Sandesh-mak/Study-buddy/actions/runs/51418085157 |
+
+*Repository:* https://github.com/Sandesh-mak/Study-buddy  
+*Note:* Attach saved GitHub Actions screenshots (`Study Buddy CI`) before exporting the final `STS.pdf`.
 
 ---
 
@@ -421,8 +465,8 @@ After Stage 10 test execution, this section will record:
 ---
 
 ## 12. Exit Criteria
-Testing is complete and ready for Stage 11 (`/AUDIT`) only when:
-1. All `High` priority test cases (`TC-01` to `TC-09`, `TC-11` to `TC-15`) execute with verified `Pass` status.
-2. Zero cross-user data leakage or authorization bypass defects remain open.
-3. GitHub Actions CI passes cleanly on the latest commit.
-4. All Actual Results and RTM statuses reflect real verified outputs (zero placeholders).
+Current exit-criteria status as of December 24, 2026:
+1. `High` priority test cases: **14/15 executed and `Pass`** (`TC-01`–`TC-09`, `TC-11`–`TC-13`, `TC-15`); **`TC-14` (live browser Sign Out session clearing) remains `Not Run`** pending manual walkthrough before final PDF sign-off.
+2. Zero cross-user data leakage or authorization bypass defects remain open (`TC-11`, `TC-12` passed).
+3. GitHub Actions CI passes cleanly on `main` (`51413978520`), detects deliberate failure on PR (`51417296707`), and turns green after fix (`51418085157`).
+4. All automated Actual Results, coverage figures, and RTM statuses reflect real verified outputs; attach CI/UI screenshots and flip `TC-14` after live browser verification.
