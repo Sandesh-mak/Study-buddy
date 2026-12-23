@@ -23,10 +23,10 @@
 * Git repository initialized on `main` with logical commits; `.env`, `*.db`, `.coverage`, `.venv/`, `.pytest_cache/`, and `__pycache__/` ignored.
 * GitHub Actions CI (`Study Buddy CI`) verified on `main` push (`51413978520`, Passed), `ci-fail-demo` PR failure (`51417296707`, Failed as expected), and PR fix (`51418085157`, Passed).
 * `.github/workflows/ci.yml` and `tests/conftest.py` aligned from `DB_PATH` to `DATABASE_PATH` and `TEST_DATABASE_PATH` to match `utils/config.py` and `.env.example`.
-* `docs/SRS/SRS.md` synced to `v1.2`, `docs/SDS/SDS.md` synced to `v1.1`, `docs/STS/STS.md` updated to `v1.0` (`14/15` `Pass`, `TC-14` left `Not Run` pending live UI check), and `README.md` completed.
+* `docs/SRS/SRS.md` synced to `v1.2`, `docs/SDS/SDS.md` synced to `v1.1`, `docs/STS/STS.md` finalized at `v1.1` (`15/15` `Pass`, including live browser check for `TC-14`), and `README.md` completed.
 
 ## Pending Tasks
-* Complete 5-minute live browser walkthrough (including `TC-14` **Sign Out** session clearing), flip `TC-14` in `docs/STS/STS.md` to `Pass`, and capture UI screenshots if needed.
+* Attach optional UI screenshots from the completed live browser walkthrough.
 * Attach saved GitHub Actions CI screenshots (`Study Buddy CI`) and export final PDFs (`SRS.pdf`, `SDS.pdf`, `STS.pdf`).
 * Run final audit check (confirm no secrets / `.env` / `*.db` in repo or ZIP) and package final submission ZIP.
 
@@ -39,4 +39,4 @@
 * Separate commits and pushes used so GitHub Actions records individual verification runs.
 
 ## Next Step
-* Perform the 5-minute live browser system-test walkthrough to verify `TC-14`, update `docs/STS/STS.md`, export PDFs, and build the clean submission ZIP.
+* Export final PDFs (`SRS.pdf`, `SDS.pdf`, `STS.pdf`) with CI screenshots, run secret/file audit, and build the clean submission ZIP.

@@ -3,7 +3,7 @@
 University Software Engineering Semester Project by **Sandesh Makhija**, **Om Sagar**, and **Aiman Bhatti**.
 
 **Repository:** https://github.com/Sandesh-mak/Study-buddy  
-**Status:** Core application, automated testing (`73/73` passed, `80%` coverage), GitHub Actions CI, and `SRS`/`SDS`/`STS` docs updated. Live browser check for `TC-14` (**Sign Out**), screenshots, and final PDF/ZIP packaging are pending.
+**Status:** Core application, automated testing (`73/73` passed, `80%` coverage), GitHub Actions CI, and `SRS`/`SDS`/`STS` docs updated. Live browser walkthrough (`TC-14` **Sign Out**) completed (`15/15` test cases passed). Screenshot attachment and final PDF/ZIP export remain.
 
 ## Key Features
 * **Course & Task Management (`FR-01`):** Create, edit, and delete courses and tasks (`Pending`, `In Progress`, `Completed`) with validation.
@@ -70,5 +70,5 @@ Workflow: `.github/workflows/ci.yml` (`Study Buddy CI`, runs on `push` and `pull
 ## Documentation
 * [`docs/SRS/SRS.md`](docs/SRS/SRS.md) — SRS (`v1.2`)
 * [`docs/SDS/SDS.md`](docs/SDS/SDS.md) — SDS (`v1.1`)
-* [`docs/STS/STS.md`](docs/STS/STS.md) — STS (`v1.0`)
+* [`docs/STS/STS.md`](docs/STS/STS.md) — STS (`v1.1` — `15/15` Passed)
 * [`PROJECT_STATUS.md`](PROJECT_STATUS.md) — Stage tracker
