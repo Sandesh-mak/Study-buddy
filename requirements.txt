@@ -1,0 +1,9 @@
+# Study Buddy — Python Dependencies
+# Tested design baseline: Python 3.11+ (check wheel availability on newer Python releases)
+
+streamlit>=1.36.0
+PyJWT>=2.8.0
+bcrypt>=4.1.0
+python-dotenv>=1.0.0
+pytest>=8.0.0
+pytest-cov>=5.0.0

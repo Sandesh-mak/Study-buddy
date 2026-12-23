@@ -1,0 +1,41 @@
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+database/data/*
+!database/data/.gitkeep
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+
+# Testing & coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+junit.xml
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+
+# IDEs & OS files
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
