@@ -13,6 +13,7 @@
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-21 | Sandesh Makhija, Om Sagar, Aiman Bhatti | Initial complete SRS aligned with approved project scope and reference TOC structure. |
 | 1.1 | 2026-12-21 | Sandesh Makhija, Om Sagar, Aiman Bhatti | Added Table 4 (User Stories US-01 through US-10) in Appendix B to fulfill rubric deliverables completely. |
+| 1.2 | 2026-12-24 | Sandesh Makhija & Team | Synced bidirectional BR-01 / FR-06.2 reopen guard, UI Sign Out label, and automated test status (73/73 tests, 80% coverage, CI live). |
 
 ---
 
@@ -252,7 +253,7 @@ No specialized hardware interfaces are required. Standard personal computer hard
 * **4.6.3 User Actions:** Add/remove prerequisite links; attempt to complete a dependent task.
 * **4.6.4 Functional Requirements:**
   * `FR-06.1`: Allow a task to depend on one or more prerequisite tasks owned by the same user.
-  * `FR-06.2`: Prevent marking a task as `Completed` while any prerequisite task has status `Pending` or `In Progress`.
+  * `FR-06.2`: Prevent marking a task as `Completed` while any prerequisite task has status `Pending` or `In Progress`, and prevent reopening a completed prerequisite task back to `Pending` or `In Progress` while any dependent task remains `Completed`.
   * `FR-06.3`: Reject self-dependencies (`Task A -> Task A`) and circular dependency chains (`A -> B -> A`) using graph cycle detection (DFS).
   * *Acceptance Criteria:* Incomplete prerequisites block completion; completing prerequisites unlocks dependent task completion; self and circular links are rejected.
 
@@ -305,9 +306,9 @@ No specialized hardware interfaces are required. Standard personal computer hard
 ### 4.11 Logout and Session Handling (`FR-11`)
 * **4.11.1 Description and Priority:** Ensures clean session termination and predictable token-expiry handling. **Priority: High.**
 * **4.11.2 Stimulus/Response Sequences:**
-  * *Stimulus:* User clicks Logout, or JWT expires during an active session.
+  * *Stimulus:* User clicks **Sign Out** (Logout), or JWT expires during an active session.
   * *Response:* System clears stored JWT and user state from `st.session_state` and redirects to the Login view.
-* **4.11.3 User Actions:** Click Logout; log back in after logout or expiry.
+* **4.11.3 User Actions:** Click **Sign Out**; log back in after logout or expiry.
 * **4.11.4 Functional Requirements:**
   * `FR-11.1`: Logout shall clear the locally held JWT and authentication state from session storage (not merely hide UI elements).
   * `FR-11.2`: On token expiry, protected service calls shall fail cleanly, clear stale session state, and prompt re-authentication.
@@ -345,7 +346,7 @@ No specialized hardware interfaces are required. Standard personal computer hard
 | **NFR-08** | Privacy | Zero cross-user data leakage across dashboards, queries, errors, or analytics. |
 
 ### 5.5 Business Rules
-1. **BR-01:** A task cannot be marked `Completed` if any prerequisite task is incomplete.
+1. **BR-01:** A task cannot be marked `Completed` if any prerequisite task is incomplete, and a completed prerequisite cannot be reopened while any dependent task remains `Completed`.
 2. **BR-02:** Self-dependencies and circular dependency chains are strictly forbidden.
 3. **BR-03:** Daily scheduled study hours cannot exceed configured daily capacity.
 4. **BR-04:** Unschedulable tasks must be explicitly reported, never silently omitted.
@@ -400,18 +401,18 @@ flowchart LR
 
 | Req ID | Requirement Name | Planned SDS Module | Planned Test Category | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| FR-01 | Task & Course Management | `task_service`, `course_repo`, `task_repo` | Unit + Integration | Defined |
-| FR-02 | Smart Priority Management | `priority_service` | Unit + Integration | Defined |
-| FR-03 | Workload Analysis | `workload_service` | Unit | Defined |
-| FR-04 | Deadline & Conflict Detection | `conflict_service` | Unit + Integration | Defined |
-| FR-05 | Study Schedule Generation | `scheduler_service` | Unit + Integration | Defined |
-| FR-06 | Task Dependencies | `dependency_service` | Unit + Integration | Defined |
-| FR-07 | Progress Analytics | `analytics_service` | Unit + Integration | Defined |
-| FR-08 | Account Registration & Login | `auth_service`, `user_repo` | Unit + Integration | Defined |
-| FR-09 | JWT Authentication | `jwt_handler`, `auth_service` | Unit + Integration | Defined |
-| FR-10 | Multiple Streamlit Dashboards | `ui/` pages + `authz_service` | Integration + System | Defined |
-| FR-11 | Logout & Session Handling | `ui/session_manager` | Integration + System | Defined |
-| NFR-08 | Privacy / Data Isolation | `authz_service` + all repositories | Integration (Security) | Defined |
+| FR-01 | Task & Course Management | `task_service`, `course_repo`, `task_repo` | Unit + Integration | Implemented & Tested |
+| FR-02 | Smart Priority Management | `priority_service` | Unit + Integration | Implemented & Tested |
+| FR-03 | Workload Analysis | `workload_service` | Unit | Implemented & Tested |
+| FR-04 | Deadline & Conflict Detection | `conflict_service` | Unit + Integration | Implemented & Tested |
+| FR-05 | Study Schedule Generation | `scheduler_service` | Unit + Integration | Implemented & Tested |
+| FR-06 | Task Dependencies | `dependency_service` | Unit + Integration | Implemented & Tested |
+| FR-07 | Progress Analytics | `analytics_service` | Unit + Integration | Implemented & Tested |
+| FR-08 | Account Registration & Login | `auth_service`, `user_repo` | Unit + Integration | Implemented & Tested |
+| FR-09 | JWT Authentication | `jwt_handler`, `auth_service` | Unit + Integration | Implemented & Tested |
+| FR-10 | Multiple Streamlit Dashboards | `ui/` pages + `authz_service` | Integration + System | Implemented & Tested |
+| FR-11 | Logout & Session Handling | `auth/auth_service`, `ui/components/session_manager.py` | Integration + System | Implemented & Tested |
+| NFR-08 | Privacy / Data Isolation | `authz_service` + all repositories | Integration (Security) | Implemented & Tested |
 
 #### Table 4: User Stories Mapped to Functional Requirements
 
