@@ -1,14 +1,14 @@
 # Software Test Specification (STS)
 ## Study Buddy — Multi-User Academic Workload Planning Application
 
-**Document Version:** 1.0 (Automated Suite & CI Verified; Live UI Walkthrough Pending for TC-14)  
+**Document Version:** 1.1 (Final — Automated Suite, CI & Live UI Verified)  
 **Date:** December 24, 2026  
 **Prepared By:** Sandesh Makhija, Om Sagar, Aiman Bhatti  
 **Course:** Software Engineering Semester Project  
 **Reference Baselines:** SRS v1.2 (`docs/SRS/SRS.md`), SDS v1.1 (`docs/SDS/SDS.md`)  
-**Status:** Executed — Automated Unit/Integration Tests (73/73 Passed, 80% Coverage) & GitHub Actions CI Verified; TC-14 Live UI Check Pending  
+**Status:** Executed — 15/15 Test Cases Passed (73/73 Automated Tests, 80% Coverage, CI & Live UI Verified)  
 
-> **Important Note:** Automated unit, integration, security/access-control, and GitHub Actions CI results in this document are recorded from actual execution outputs (Python 3.15.2 / `pytest 9.2.0` locally and Python 3.12 on GitHub Actions). Live browser UI session-clearing (`TC-14`) remains `Not Run` until manually verified.
+> **Important Note:** All automated unit, integration, security/access-control, and GitHub Actions CI results reflect actual execution outputs (Python 3.15.2 / `pytest 9.2.0` locally and Python 3.12 on GitHub Actions). Live browser UI session-clearing (`TC-14`) was verified manually on December 24, 2026.
 
 ### Revision History
 
@@ -16,6 +16,7 @@
 | :--- | :--- | :--- | :--- |
 | 0.9 | 2026-12-21 | Sandesh Makhija, Om Sagar, Aiman Bhatti | Initial STS draft structure matching instructor STS TOC with planned unit, integration, security, and system test cases (all marked `Not Run`). |
 | 1.0 | 2026-12-24 | Sandesh Makhija, Om Sagar, Aiman Bhatti | Synced with SRS v1.2 / SDS v1.1; recorded real pytest results (73/73 passed, 80% coverage), bidirectional BR-01 checks, and 3 GitHub Actions CI run links (Push Pass, PR Fail, PR Fix Pass). TC-14 live UI check remains Not Run pending walkthrough. |
+| 1.1 | 2026-12-24 | Sandesh Makhija, Om Sagar, Aiman Bhatti | Completed live browser system-test walkthrough (login, CRUD/priority, BR-01 rules, workload/schedule/analytics, isolation/admin, and Sign Out + refresh); updated `TC-14` and `FR-11` RTM row to `Pass` (15/15). |
 
 ---
 
@@ -355,8 +356,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 * **Test Data:** Active session state.
 * **Execution Steps:** Invoke `clear_session(session_state)` and attempt protected call with post-logout token (`session_state.get("jwt_token")`).
 * **Expected Result:** Auth keys removed; subsequent protected call fails with `AuthenticationError`.
-* **Actual Result:** *Live UI verification pending manual browser walkthrough.* Automated unit check `test_logout_notice_returns_metadata_dict` **PASSED** (`auth_service.py`), confirming logout notice metadata; full Streamlit **Sign Out** session-state clearing check has not yet been recorded live.
-* **Status:** `Not Run`
+* **Actual Result:** Verified both automatically (`test_logout_notice_returns_metadata_dict` **PASSED** in `auth_service.py`) and live in browser on December 24, 2026: clicking **Sign Out** returns to the login screen, and refreshing (`F5`) keeps the session cleared with no dashboard access.
+* **Status:** `Pass`
 * **Priority:** `High`
 
 ### 8.15 TC-15: GitHub Actions CI Workflow Execution
@@ -386,7 +387,7 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 | FR-08 | AuthService | `auth/auth_service.py` | TC-01, TC-02 | Pass |
 | FR-09 | JWTHandler, AuthorizationGuard | `auth/jwt_handler.py`, `auth/authorization.py` | TC-02, TC-03, TC-13 | Pass |
 | FR-10 | UI Pages, AdminService | `ui/pages/*`, `services/admin_service.py` | TC-11, TC-12 | Pass |
-| FR-11 | SessionManager, AuthService | `auth/auth_service.py`, `ui/components/session_manager.py` | TC-14 | Not Run (UI pending) |
+| FR-11 | SessionManager, AuthService | `auth/auth_service.py`, `ui/components/session_manager.py` | TC-14 | Pass |
 | NFR-06 | Portability / CI | `README.md`, `.github/workflows/ci.yml` | TC-15 | Pass |
 | NFR-08 | Data Isolation | `repositories/*`, `auth/authorization.py` | TC-11, TC-12 | Pass |
 
@@ -399,8 +400,8 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 | Metric | Value | Notes |
 | :--- | :--- | :--- |
 | Test Cases Planned (`TC-01`–`TC-15`) | 15 | Derived from `SRS v1.2` and `SDS v1.1` |
-| Test Cases Passed | 14 | `TC-01`–`TC-13` (automated `pytest`) and `TC-15` (GitHub Actions CI) |
-| Test Cases Not Run | 1 | `TC-14` (live browser **Sign Out** UI session-clear walkthrough pending) |
+| Test Cases Passed | 15 | `TC-01`–`TC-13` (automated `pytest`), `TC-14` (live UI walkthrough), and `TC-15` (GitHub Actions CI) |
+| Test Cases Not Run | 0 | All planned test cases executed |
 | Test Cases Failed | 0 | Zero open defects in automated suite |
 | Automated `pytest` Tests Collected | 73 | 67 unit tests + 6 end-to-end integration workflow tests |
 | Automated `pytest` Result | **73 passed, 0 failed, 1 warning** | Runtime `20.00s` (Python 3.15.2, `pytest 9.2.0`, `cov 7.1.0`) |
@@ -466,7 +467,7 @@ Full `pytest` suite re-run automatically on every GitHub `push` and `pull_reques
 
 ## 12. Exit Criteria
 Current exit-criteria status as of December 24, 2026:
-1. `High` priority test cases: **14/15 executed and `Pass`** (`TC-01`–`TC-09`, `TC-11`–`TC-13`, `TC-15`); **`TC-14` (live browser Sign Out session clearing) remains `Not Run`** pending manual walkthrough before final PDF sign-off.
+1. `High` priority test cases: **15/15 executed and `Pass`** (`TC-01`–`TC-15`, including live browser verification of `TC-14` **Sign Out** session clearing).
 2. Zero cross-user data leakage or authorization bypass defects remain open (`TC-11`, `TC-12` passed).
 3. GitHub Actions CI passes cleanly on `main` (`51413978520`), detects deliberate failure on PR (`51417296707`), and turns green after fix (`51418085157`).
 4. All automated Actual Results, coverage figures, and RTM statuses reflect real verified outputs; attach CI/UI screenshots and flip `TC-14` after live browser verification.
