@@ -13,6 +13,7 @@
 | Version | Date | Author(s) | Description of Changes |
 | :--- | :--- | :--- | :--- |
 | 1.0 | 2026-12-21 | Sandesh Makhija, Om Sagar, Aiman Bhatti | Initial complete SDS aligned with SRS v1.1, approved Option A architecture, and instructor SDS TOC. |
+| 1.1 | 2026-12-24 | Sandesh Makhija, Om Sagar, Aiman Bhatti | Synced SDS with SRS v1.2: added bidirectional prerequisite reopen guard (`can_reopen_task`), updated `Sign Out` label, and aligned FR-11 module references. |
 
 ---
 
@@ -281,7 +282,7 @@ No upper layer may skip its immediate lower layer to touch SQLite directly.
 | `services/task_service.py` | `create_task`, `list_tasks`, `update_task`, `delete_task`, `update_status` | Task CRUD, priority recalculation, dependency completion guard. | FR-01, FR-02, FR-06 |
 | `services/priority_service.py` | `calculate_urgency`, `calculate_priority`, `rank_tasks` | Stateless `U/I/E` formula and strict range validation. | FR-02 |
 | `services/workload_service.py` | `set_availability`, `get_availability`, `analyze_day`, `analyze_week` | Daily/weekly effort totals vs. capacity; overload flagging. | FR-03 |
-| `services/dependency_service.py` | `add_dependency`, `remove_dependency`, `get_prerequisites`, `can_complete_task` | Self-link blocking, DFS cycle check, prerequisite completion check. | FR-06 |
+| `services/dependency_service.py` | `add_dependency`, `remove_dependency`, `get_prerequisites`, `can_complete_task`, `can_reopen_task` | Self-link blocking, DFS cycle check, prerequisite completion check. | FR-06 |
 | `services/conflict_service.py` | `detect_conflicts(token, reference_date)` | Detects all 4 conflict categories (`FR-04.1`–`FR-04.4`). | FR-04 |
 | `services/scheduler_service.py` | `generate_schedule(token, start_date, horizon_days)`, `get_latest_schedule(token)` | Heuristic schedule allocation + explicit unschedulable report. | FR-05 |
 | `services/analytics_service.py` | `get_student_metrics(token, reference_date)`, `get_course_breakdown(token)` | Live completion %, overdue count, remaining hours. | FR-07 |
@@ -395,7 +396,7 @@ flowchart LR
 
     subgraph StudyBuddy ["Study Buddy Application"]
         UC1(Register & Login / Issue JWT)
-        UC2(Logout & Clear Session)
+        UC2(Sign Out / Logout & Clear Session)
         UC3(Manage Courses & Tasks CRUD)
         UC4(View U/I/E Priority Ranking)
         UC5(Set Daily Hours & Session Length)
@@ -450,6 +451,7 @@ classDiagram
         +add_dependency(token, task_id, prereq_id) None
         +has_cycle(user_id, task_id, prereq_id) bool
         +can_complete_task(user_id, task_id) bool
+        +can_reopen_task(user_id, task_id) bool
     }
     class SchedulerService {
         -TaskRepository task_repo
@@ -754,7 +756,7 @@ flowchart TB
 | **FR-08** | Account Registration & Login | AuthService (`bcrypt`) | `users` | `auth/auth_service.py`, `repositories/user_repo.py` |
 | **FR-09** | JWT Authentication | JWTHandler, AuthorizationGuard | `users` | `auth/jwt_handler.py`, `auth/authorization.py` |
 | **FR-10** | Multiple Streamlit Dashboards | Multi-page UI + AdminService | `users` (Admin aggregates only) | `ui/pages/*`, `services/admin_service.py` |
-| **FR-11** | Logout & Session Handling | SessionManager | — | `ui/components/session_manager.py` |
+| **FR-11** | Sign Out / Logout & Session Handling | SessionManager | — | `auth/auth_service.py`, `ui/components/session_manager.py` |
 | **NFR-08** | Privacy & Data Isolation | Composite FKs + `user_id` scoping + Admin isolation | All owned tables | `auth/authorization.py`, `repositories/*`, `services/admin_service.py` |
 
 ### 6.11 Key Design Decisions
