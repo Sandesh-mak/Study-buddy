@@ -56,25 +56,6 @@ def _render_showcase_panel() -> None:
     st.markdown(uh._html_block(parts), unsafe_allow_html=True)
 
 
-def _render_demo_hint() -> None:
-    """Render a subtle local-demo hint without exposing passwords."""
-    parts = [
-        '<div style="margin-top:0.9rem;background:#FFFFFF;border:1px solid #E2E8F0;'
-        'border-radius:14px;padding:0.85rem 1.05rem;box-shadow:0 1px 2px rgba(15,23,42,0.04);">',
-        '<div style="font-size:0.76rem;font-weight:700;color:#475569;text-transform:uppercase;'
-        'letter-spacing:0.06em;margin-bottom:0.35rem;">Local Demo Accounts</div>',
-        '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.35rem;">',
-        '<span class="sb-chip">sandesh_demo</span>',
-        '<span class="sb-chip">aiman_demo</span>',
-        '<span class="sb-chip">admin</span>',
-        '</div>',
-        '<div style="font-size:0.79rem;color:#64748B;line-height:1.4;">',
-        'If demo seeding is enabled, look up the matching passwords in your local ',
-        '<code style="background:#F1F5F9;padding:1px 5px;border-radius:4px;color:#334155;">.env</code> file.',
-        '</div></div>',
-    ]
-    st.markdown(uh._html_block(parts), unsafe_allow_html=True)
-
 
 def render() -> None:
     """Render full-width split-screen Sign In and Student Registration views."""
@@ -111,7 +92,7 @@ def render() -> None:
             with st.form("login_form", clear_on_submit=False):
                 identifier = st.text_input(
                     "Username or Email",
-                    placeholder="e.g., sandesh_demo or student@university.edu",
+                    placeholder="e.g., username or student@university.edu",
                 )
                 password = st.text_input(
                     "Password",
@@ -152,7 +133,6 @@ def render() -> None:
                     except Exception as exc:
                         uh.show_error(exc)
 
-            _render_demo_hint()
 
         with tab_register:
             with st.form("register_form", clear_on_submit=False):
