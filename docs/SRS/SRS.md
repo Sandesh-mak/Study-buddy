@@ -365,6 +365,11 @@ No specialized hardware interfaces are required. Standard personal computer hard
 ### Appendix B: Analysis Models
 
 #### Figure 1: High-Level Use Case Diagram
+![Figure 1: High-Level Use Case Diagram](diagrams/01_figure_1_high_level_use_case_diagram.png)
+
+<details>
+<summary>Mermaid source code</summary>
+
 ```mermaid
 flowchart LR
     Student([Student])
@@ -396,6 +401,8 @@ flowchart LR
     Admin --> UC9
     CI --> UC10
 ```
+
+</details>
 
 #### Table 3: Initial Requirements Traceability Matrix (SRS Baseline)
 

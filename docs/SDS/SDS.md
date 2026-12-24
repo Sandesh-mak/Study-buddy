@@ -342,6 +342,11 @@ No upper layer may skip its immediate lower layer to touch SQLite directly.
 
 ### 6.1 System Architecture Diagram
 
+![6.1 System Architecture Diagram](diagrams/01_system_architecture_diagram.png)
+
+<details>
+<summary>Mermaid source code</summary>
+
 ```mermaid
 flowchart TB
     Browser[Local Web Browser] --> UI
@@ -386,7 +391,14 @@ flowchart TB
     AS & AZ & CS & WS & DS & CF & SC & AN & AD --> REPOS
 ```
 
+</details>
+
 ### 6.2 Use Case Diagram
+
+![6.2 Use Case Diagram](diagrams/02_use_case_diagram.png)
+
+<details>
+<summary>Mermaid source code</summary>
 
 ```mermaid
 flowchart LR
@@ -413,7 +425,14 @@ flowchart LR
     CI --> UC11
 ```
 
+</details>
+
 ### 6.3 Class Diagram
+
+![6.3 Class Diagram](diagrams/03_class_diagram.png)
+
+<details>
+<summary>Mermaid source code</summary>
 
 ```mermaid
 classDiagram
@@ -486,7 +505,14 @@ classDiagram
     AdminService --> AuthorizationGuard
 ```
 
+</details>
+
 ### 6.4 Sequence Diagram — Authentication & JWT-Protected Access
+
+![6.4 Sequence Diagram — Authentication & JWT-Protected Access](diagrams/04_sequence_diagram_authentication_jwt_protected_acce.png)
+
+<details>
+<summary>Mermaid source code</summary>
 
 ```mermaid
 sequenceDiagram
@@ -533,7 +559,14 @@ sequenceDiagram
     end
 ```
 
+</details>
+
 ### 6.5 Sequence Diagram — Dependency Check & Schedule Generation
+
+![6.5 Sequence Diagram — Dependency Check & Schedule Generation](diagrams/05_sequence_diagram_dependency_check_schedule_generat.png)
+
+<details>
+<summary>Mermaid source code</summary>
 
 ```mermaid
 sequenceDiagram
@@ -567,7 +600,14 @@ sequenceDiagram
     UI-->>Student: Display schedule & warnings
 ```
 
+</details>
+
 ### 6.6 Activity Diagram — Heuristic Study Schedule Generation
+
+![6.6 Activity Diagram — Heuristic Study Schedule Generation](diagrams/06_activity_diagram_heuristic_study_schedule_generati.png)
+
+<details>
+<summary>Mermaid source code</summary>
 
 ```mermaid
 flowchart TD
@@ -590,7 +630,14 @@ flowchart TD
     Save --> End([Return ScheduleResult])
 ```
 
+</details>
+
 ### 6.7 Entity Relationship Diagram (ERD)
+
+![6.7 Entity Relationship Diagram (ERD)](diagrams/07_entity_relationship_diagram_erd.png)
+
+<details>
+<summary>Mermaid source code</summary>
 
 ```mermaid
 erDiagram
@@ -667,7 +714,14 @@ erDiagram
     }
 ```
 
+</details>
+
 ### 6.8 Level 1 Data Flow Diagram (DFD)
+
+![6.8 Level 1 Data Flow Diagram (DFD)](diagrams/08_level_1_data_flow_diagram_dfd.png)
+
+<details>
+<summary>Mermaid source code</summary>
 
 ```mermaid
 flowchart LR
@@ -711,7 +765,14 @@ flowchart LR
     P5 -->|Aggregate Stats Only| Admin
 ```
 
+</details>
+
 ### 6.9 Deployment Diagram (Local Runtime & GitHub Actions CI)
+
+![6.9 Deployment Diagram (Local Runtime & GitHub Actions CI)](diagrams/09_deployment_diagram_local_runtime_github_actions_ci.png)
+
+<details>
+<summary>Mermaid source code</summary>
 
 ```mermaid
 flowchart TB
@@ -739,6 +800,8 @@ flowchart TB
         Repo -->|push / pull_request| Runner
     end
 ```
+
+</details>
 
 ### 6.10 Design-to-Requirements Traceability Matrix
 
